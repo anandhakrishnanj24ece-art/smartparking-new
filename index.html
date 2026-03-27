@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Parking System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+font-family:'Inter',sans-serif;
+background:#f8f9fa;
+margin:0;
+text-align:center;
+display:flex;
+flex-direction:column;
+align-items:center;
+min-height:100vh;
+}
+
+header{
+background:white;
+width:100%;
+padding:16px 0;
+box-shadow:0 1px 3px rgba(0,0,0,0.1);
+}
+
+.logo{
+font-size:24px;
+font-weight:600;
+}
+
+.logo span{
+color:#34a853;
+}
+
+.container{
+background:white;
+width:90%;
+max-width:420px;
+margin-top:40px;
+padding:35px 20px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+#status{
+font-size:26px;
+font-weight:700;
+color:#ea4335;
+margin-bottom:25px;
+}
+
+.btn{
+width:100%;
+padding:14px;
+border:none;
+border-radius:50px;
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+background:#1a73e8;
+color:white;
+margin-bottom:20px;
+}
+
+.parking-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-top:15px;
+}
+
+.slot{
+height:60px;
+display:flex;
+align-items:center;
+justify-content:center;
+border-radius:10px;
+font-weight:700;
+color:white;
+background:#ea4335; /* red = occupied */
+cursor:pointer;
+}
+
+.slot.free{
+background:#34a853; /* green = free */
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">Smart <span>Parking</span></div>
+</header>
+
+<div class="container">
+
+<p id="status">Loading...</p>
+
+<button class="btn" onclick="window.location.href='payment.html'">
+Go To Payment
+</button>
+
+<h3>Parking Slots</h3>
+
+<div class="parking-grid">
+  <div id="slot1" class="slot">1</div>
+  <div id="slot2" class="slot">2</div>
+  <div id="slot3" class="slot">3</div>
+  <div id="slot4" class="slot">4</div>
+</div>
+
+</div>
+
+<!-- Firebase Script -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDueLvBiKpV2bxXMlXMjR7XZ1kVIMBzJL4",
+  authDomain: "smartparking-93ea8.firebaseapp.com",
+  databaseURL: "https://smartparking-93ea8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "smartparking-93ea8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const parkingRef = ref(db, "parking");
+
+function updateSlot(id, value) {
+  const el = document.getElementById(id);
+
+  if (value === 0) {
+    el.classList.add("free");   // green
+  } else {
+    el.classList.remove("free"); // red
+  }
+}
+
+onValue(parkingRef, (snapshot) => {
+  const data = snapshot.val();
+  if (!data) return;
+
+  updateSlot("slot1", data.slot1);
+  updateSlot("slot2", data.slot2);
+  updateSlot("slot3", data.slot3);
+  updateSlot("slot4", data.slot4);
+
+  document.getElementById("status").innerText =
+    data.available + " Slots Available";
+});
+</script>
+
+</body>
+</html>
+```
